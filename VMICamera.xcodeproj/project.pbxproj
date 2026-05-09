@@ -1,0 +1,555 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		F7E54C7E2FAEFD8B0044EDBF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F7E54C662FAEFD890044EDBF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F7E54C6D2FAEFD8A0044EDBF;
+			remoteInfo = VMICamera;
+		};
+		F7E54C882FAEFD8B0044EDBF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F7E54C662FAEFD890044EDBF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F7E54C6D2FAEFD8A0044EDBF;
+			remoteInfo = VMICamera;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		F7E54C6E2FAEFD8A0044EDBF /* VMICamera.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VMICamera.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F7E54C7D2FAEFD8B0044EDBF /* VMICameraTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VMICameraTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F7E54C872FAEFD8B0044EDBF /* VMICameraUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VMICameraUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		F7E54C702FAEFD8A0044EDBF /* VMICamera */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = VMICamera;
+			sourceTree = "<group>";
+		};
+		F7E54C802FAEFD8B0044EDBF /* VMICameraTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = VMICameraTests;
+			sourceTree = "<group>";
+		};
+		F7E54C8A2FAEFD8B0044EDBF /* VMICameraUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = VMICameraUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F7E54C6B2FAEFD8A0044EDBF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F7E54C7A2FAEFD8B0044EDBF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F7E54C842FAEFD8B0044EDBF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		F7E54C652FAEFD890044EDBF = {
+			isa = PBXGroup;
+			children = (
+				F7E54C702FAEFD8A0044EDBF /* VMICamera */,
+				F7E54C802FAEFD8B0044EDBF /* VMICameraTests */,
+				F7E54C8A2FAEFD8B0044EDBF /* VMICameraUITests */,
+				F7E54C6F2FAEFD8A0044EDBF /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F7E54C6F2FAEFD8A0044EDBF /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F7E54C6E2FAEFD8A0044EDBF /* VMICamera.app */,
+				F7E54C7D2FAEFD8B0044EDBF /* VMICameraTests.xctest */,
+				F7E54C872FAEFD8B0044EDBF /* VMICameraUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F7E54C6D2FAEFD8A0044EDBF /* VMICamera */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F7E54C912FAEFD8B0044EDBF /* Build configuration list for PBXNativeTarget "VMICamera" */;
+			buildPhases = (
+				F7E54C6A2FAEFD8A0044EDBF /* Sources */,
+				F7E54C6B2FAEFD8A0044EDBF /* Frameworks */,
+				F7E54C6C2FAEFD8A0044EDBF /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F7E54C702FAEFD8A0044EDBF /* VMICamera */,
+			);
+			name = VMICamera;
+			packageProductDependencies = (
+			);
+			productName = VMICamera;
+			productReference = F7E54C6E2FAEFD8A0044EDBF /* VMICamera.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F7E54C7C2FAEFD8B0044EDBF /* VMICameraTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F7E54C942FAEFD8B0044EDBF /* Build configuration list for PBXNativeTarget "VMICameraTests" */;
+			buildPhases = (
+				F7E54C792FAEFD8B0044EDBF /* Sources */,
+				F7E54C7A2FAEFD8B0044EDBF /* Frameworks */,
+				F7E54C7B2FAEFD8B0044EDBF /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F7E54C7F2FAEFD8B0044EDBF /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F7E54C802FAEFD8B0044EDBF /* VMICameraTests */,
+			);
+			name = VMICameraTests;
+			packageProductDependencies = (
+			);
+			productName = VMICameraTests;
+			productReference = F7E54C7D2FAEFD8B0044EDBF /* VMICameraTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		F7E54C862FAEFD8B0044EDBF /* VMICameraUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F7E54C972FAEFD8B0044EDBF /* Build configuration list for PBXNativeTarget "VMICameraUITests" */;
+			buildPhases = (
+				F7E54C832FAEFD8B0044EDBF /* Sources */,
+				F7E54C842FAEFD8B0044EDBF /* Frameworks */,
+				F7E54C852FAEFD8B0044EDBF /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F7E54C892FAEFD8B0044EDBF /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F7E54C8A2FAEFD8B0044EDBF /* VMICameraUITests */,
+			);
+			name = VMICameraUITests;
+			packageProductDependencies = (
+			);
+			productName = VMICameraUITests;
+			productReference = F7E54C872FAEFD8B0044EDBF /* VMICameraUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F7E54C662FAEFD890044EDBF /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1630;
+				LastUpgradeCheck = 1630;
+				TargetAttributes = {
+					F7E54C6D2FAEFD8A0044EDBF = {
+						CreatedOnToolsVersion = 16.3;
+					};
+					F7E54C7C2FAEFD8B0044EDBF = {
+						CreatedOnToolsVersion = 16.3;
+						TestTargetID = F7E54C6D2FAEFD8A0044EDBF;
+					};
+					F7E54C862FAEFD8B0044EDBF = {
+						CreatedOnToolsVersion = 16.3;
+						TestTargetID = F7E54C6D2FAEFD8A0044EDBF;
+					};
+				};
+			};
+			buildConfigurationList = F7E54C692FAEFD890044EDBF /* Build configuration list for PBXProject "VMICamera" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = F7E54C652FAEFD890044EDBF;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F7E54C6F2FAEFD8A0044EDBF /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F7E54C6D2FAEFD8A0044EDBF /* VMICamera */,
+				F7E54C7C2FAEFD8B0044EDBF /* VMICameraTests */,
+				F7E54C862FAEFD8B0044EDBF /* VMICameraUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F7E54C6C2FAEFD8A0044EDBF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F7E54C7B2FAEFD8B0044EDBF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F7E54C852FAEFD8B0044EDBF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F7E54C6A2FAEFD8A0044EDBF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F7E54C792FAEFD8B0044EDBF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F7E54C832FAEFD8B0044EDBF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F7E54C7F2FAEFD8B0044EDBF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F7E54C6D2FAEFD8A0044EDBF /* VMICamera */;
+			targetProxy = F7E54C7E2FAEFD8B0044EDBF /* PBXContainerItemProxy */;
+		};
+		F7E54C892FAEFD8B0044EDBF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F7E54C6D2FAEFD8A0044EDBF /* VMICamera */;
+			targetProxy = F7E54C882FAEFD8B0044EDBF /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		F7E54C8F2FAEFD8B0044EDBF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		F7E54C902FAEFD8B0044EDBF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		F7E54C922FAEFD8B0044EDBF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = KarlApp.VMICamera;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F7E54C932FAEFD8B0044EDBF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = KarlApp.VMICamera;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F7E54C952FAEFD8B0044EDBF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = KarlApp.VMICameraTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VMICamera.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/VMICamera";
+			};
+			name = Debug;
+		};
+		F7E54C962FAEFD8B0044EDBF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = KarlApp.VMICameraTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VMICamera.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/VMICamera";
+			};
+			name = Release;
+		};
+		F7E54C982FAEFD8B0044EDBF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = KarlApp.VMICameraUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = VMICamera;
+			};
+			name = Debug;
+		};
+		F7E54C992FAEFD8B0044EDBF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = KarlApp.VMICameraUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = VMICamera;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F7E54C692FAEFD890044EDBF /* Build configuration list for PBXProject "VMICamera" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F7E54C8F2FAEFD8B0044EDBF /* Debug */,
+				F7E54C902FAEFD8B0044EDBF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F7E54C912FAEFD8B0044EDBF /* Build configuration list for PBXNativeTarget "VMICamera" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F7E54C922FAEFD8B0044EDBF /* Debug */,
+				F7E54C932FAEFD8B0044EDBF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F7E54C942FAEFD8B0044EDBF /* Build configuration list for PBXNativeTarget "VMICameraTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F7E54C952FAEFD8B0044EDBF /* Debug */,
+				F7E54C962FAEFD8B0044EDBF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F7E54C972FAEFD8B0044EDBF /* Build configuration list for PBXNativeTarget "VMICameraUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F7E54C982FAEFD8B0044EDBF /* Debug */,
+				F7E54C992FAEFD8B0044EDBF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F7E54C662FAEFD890044EDBF /* Project object */;
+}
