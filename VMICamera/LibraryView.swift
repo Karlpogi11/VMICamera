@@ -102,8 +102,7 @@ struct MainFolderSubfoldersView: View {
 
     @State private var isSelecting = false
     @State private var selectedSubfolderIDs: Set<String> = []
-    @State private var showShareSheet = false
-    @State private var shareItems: [Any] = []
+    @State private var activeSheet: MainFolderSubfoldersSheet?
     @State private var subfolderToDelete: LibrarySubfolder?
 
     private var subfolders: [LibrarySubfolder] {
@@ -130,8 +129,7 @@ struct MainFolderSubfoldersView: View {
                     .contextMenu {
                         if !isSelecting {
                             Button(action: {
-                                shareItems = [folder.folderURL]
-                                showShareSheet = true
+                                activeSheet = MainFolderSubfoldersSheet(kind: .share([folder.folderURL]))
                             }) {
                                 Label("Share", systemImage: "square.and.arrow.up")
                             }
@@ -149,6 +147,13 @@ struct MainFolderSubfoldersView: View {
         .navigationTitle(mainFolderName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if !isSelecting {
+                    Button(action: { activeSheet = MainFolderSubfoldersSheet(kind: .setup) }) {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 if isSelecting && !selectedSubfolderIDs.isEmpty {
                     Button(action: shareSelectedSubfolders) {
@@ -187,8 +192,14 @@ struct MainFolderSubfoldersView: View {
         } message: {
             Text("This will permanently delete this subfolder and all captured files inside it.")
         }
-        .sheet(isPresented: $showShareSheet) {
-            ShareSheet(items: shareItems)
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet.kind {
+            case .share(let items):
+                ShareSheet(items: items)
+            case .setup:
+                SetupView(fixedMainFolder: mainFolderName)
+                    .environmentObject(session)
+            }
         }
         .onAppear { session.refreshLibrary() }
     }
@@ -247,10 +258,19 @@ struct MainFolderSubfoldersView: View {
             .filter { selectedSubfolderIDs.contains($0.id) }
             .map { $0.folderURL }
         guard !urls.isEmpty else { return }
-        shareItems = urls
-        showShareSheet = true
+        activeSheet = MainFolderSubfoldersSheet(kind: .share(urls))
     }
 
+}
+
+private struct MainFolderSubfoldersSheet: Identifiable {
+    let id = UUID()
+    let kind: Kind
+
+    enum Kind {
+        case share([Any])
+        case setup
+    }
 }
 
 struct BrowserFilesView: View {
@@ -261,14 +281,28 @@ struct BrowserFilesView: View {
     @State private var files: [CapturedFile] = []
     @State private var isSelecting = false
     @State private var selectedFileIDs: Set<String> = []
-    @State private var showPreview = false
-    @State private var previewStartIndex = 0
-    @State private var showShareSheet = false
-    @State private var shareItems: [Any] = []
+    @State private var activeSheet: BrowserFilesSheet?
     @State private var fileToDelete: CapturedFile?
+    @State private var fileGridFrames: [String: CGRect] = [:]
+    @State private var dragSelectionMode: DragSelectionMode?
+    @State private var lastDraggedFileID: String?
+    @State private var lastDragLocation: CGPoint?
+    @State private var fileGridViewportHeight: CGFloat = 0
+    @State private var edgeAutoScrollDirection: EdgeAutoScrollDirection?
+    @State private var edgeAutoScrollTask: Task<Void, Never>?
 
     private let columns = [GridItem(.adaptive(minimum: 110), spacing: 6)]
     private let supportedExtensions = Set(["jpg", "jpeg", "heic", "png", "mp4", "mov"])
+
+    private enum DragSelectionMode {
+        case select
+        case deselect
+    }
+
+    private enum EdgeAutoScrollDirection {
+        case up
+        case down
+    }
 
     var body: some View {
         Group {
@@ -282,56 +316,78 @@ struct BrowserFilesView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView {
-                    LazyVGrid(columns: columns, spacing: 6) {
-                        ForEach(Array(files.enumerated()), id: \.element.id) { index, file in
-                            ZStack(alignment: .topTrailing) {
-                                FileThumbnail(file: file)
-                                    .onTapGesture {
-                                        if isSelecting {
-                                            toggleSelection(for: file)
-                                        } else {
-                                            previewStartIndex = index
-                                            showPreview = true
-                                        }
-                                    }
-                                    .contextMenu {
-                                        if !isSelecting {
-                                            Button(action: {
-                                                shareItems = [file.url]
-                                                showShareSheet = true
-                                            }) {
-                                                Label("Share", systemImage: "square.and.arrow.up")
-                                            }
-                                            Button(role: .destructive, action: {
-                                                fileToDelete = file
-                                            }) {
-                                                Label("Delete", systemImage: "trash")
+                ScrollViewReader { scrollProxy in
+                    ScrollView {
+                        LazyVGrid(columns: columns, spacing: 6) {
+                            ForEach(Array(files.enumerated()), id: \.element.id) { index, file in
+                                ZStack(alignment: .topTrailing) {
+                                    FileThumbnail(file: file)
+                                        .onTapGesture {
+                                            if isSelecting {
+                                                toggleSelection(for: file)
+                                            } else {
+                                                activeSheet = BrowserFilesSheet(kind: .preview(startIndex: index))
                                             }
                                         }
-                                    }
+                                        .contextMenu {
+                                            if !isSelecting {
+                                                Button(action: {
+                                                    activeSheet = BrowserFilesSheet(kind: .share([file.url]))
+                                                }) {
+                                                    Label("Share", systemImage: "square.and.arrow.up")
+                                                }
+                                                Button(role: .destructive, action: {
+                                                    fileToDelete = file
+                                                }) {
+                                                    Label("Delete", systemImage: "trash")
+                                                }
+                                            }
+                                        }
 
-                                if isSelecting {
-                                    Button(action: { toggleSelection(for: file) }) {
-                                        Image(systemName: selectedFileIDs.contains(file.id) ? "checkmark.circle.fill" : "circle")
-                                            .font(.system(size: 24))
-                                            .foregroundStyle(selectedFileIDs.contains(file.id) ? Color.accentColor : .white)
-                                            .padding(8)
+                                    if isSelecting {
+                                        Button(action: { toggleSelection(for: file) }) {
+                                            Image(systemName: selectedFileIDs.contains(file.id) ? "checkmark.circle.fill" : "circle")
+                                                .font(.system(size: 24))
+                                                .foregroundStyle(selectedFileIDs.contains(file.id) ? Color.accentColor : .white)
+                                                .padding(8)
+                                        }
+                                        .buttonStyle(.plain)
+                                    } else {
+                                        Button(action: { fileToDelete = file }) {
+                                            Image(systemName: "trash.circle.fill")
+                                                .font(.system(size: 22))
+                                                .foregroundStyle(.white, .black.opacity(0.55))
+                                                .padding(6)
+                                        }
+                                        .buttonStyle(.plain)
                                     }
-                                    .buttonStyle(.plain)
-                                } else {
-                                    Button(action: { fileToDelete = file }) {
-                                        Image(systemName: "trash.circle.fill")
-                                            .font(.system(size: 22))
-                                            .foregroundStyle(.white, .black.opacity(0.55))
-                                            .padding(6)
-                                    }
-                                    .buttonStyle(.plain)
                                 }
+                                .id(file.id)
+                                .background(
+                                    GeometryReader { proxy in
+                                        Color.clear.preference(
+                                            key: FileGridItemFramePreferenceKey.self,
+                                            value: [file.id: proxy.frame(in: .named("fileGridSpace"))]
+                                        )
+                                    }
+                                )
                             }
                         }
+                        .padding(6)
                     }
-                    .padding(6)
+                    .background(
+                        GeometryReader { proxy in
+                            Color.clear.preference(
+                                key: FileGridViewportHeightPreferenceKey.self,
+                                value: proxy.size.height
+                            )
+                        }
+                    )
+                    .coordinateSpace(name: "fileGridSpace")
+                    .scrollDisabled(dragSelectionMode != nil)
+                    .onPreferenceChange(FileGridItemFramePreferenceKey.self) { fileGridFrames = $0 }
+                    .onPreferenceChange(FileGridViewportHeightPreferenceKey.self) { fileGridViewportHeight = $0 }
+                    .simultaneousGesture(selectionDragGesture(with: scrollProxy), isEnabled: isSelecting)
                 }
             }
         }
@@ -362,6 +418,7 @@ struct BrowserFilesView: View {
                     Button(isSelecting ? "Done" : "Select") {
                         if isSelecting {
                             selectedFileIDs.removeAll()
+                            endDragSelection()
                         }
                         isSelecting.toggle()
                     }
@@ -369,16 +426,19 @@ struct BrowserFilesView: View {
             }
         }
         .onAppear(perform: loadFiles)
-        .sheet(isPresented: $showPreview) {
-            MultiItemQuickLookPreview(
-                urls: files.map { $0.url },
-                startIndex: previewStartIndex
-            ) {
-                showPreview = false
+        .onDisappear(perform: stopEdgeAutoScroll)
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet.kind {
+            case .preview(let startIndex):
+                MultiItemQuickLookPreview(
+                    urls: files.map { $0.url },
+                    startIndex: startIndex
+                ) {
+                    activeSheet = nil
+                }
+            case .share(let items):
+                ShareSheet(items: items)
             }
-        }
-        .sheet(isPresented: $showShareSheet) {
-            ShareSheet(items: shareItems)
         }
         .confirmationDialog(
             "Delete file?",
@@ -426,8 +486,7 @@ struct BrowserFilesView: View {
     }
 
     private func shareAll() {
-        shareItems = files.map { $0.url }
-        showShareSheet = true
+        activeSheet = BrowserFilesSheet(kind: .share(files.map { $0.url }))
     }
 
     private func toggleSelection(for file: CapturedFile) {
@@ -443,12 +502,164 @@ struct BrowserFilesView: View {
             .filter { selectedFileIDs.contains($0.id) }
             .map { $0.url }
         guard !urls.isEmpty else { return }
-        shareItems = urls
-        showShareSheet = true
+        activeSheet = BrowserFilesSheet(kind: .share(urls))
     }
 
     private func startCaptureInFolder() {
         session.startSession(mainFolder: folder.mainFolderName, subfolder: folder.name)
+    }
+
+    private func selectionDragGesture(with proxy: ScrollViewProxy) -> some Gesture {
+        DragGesture(minimumDistance: 8, coordinateSpace: .named("fileGridSpace"))
+            .onChanged { value in
+                guard isSelecting else { return }
+                handleDragSelection(at: value.location)
+                if dragSelectionMode != nil {
+                    updateEdgeAutoScroll(at: value.location, with: proxy)
+                } else {
+                    stopEdgeAutoScroll()
+                }
+            }
+            .onEnded { _ in
+                endDragSelection()
+            }
+    }
+
+    private func handleDragSelection(at point: CGPoint) {
+        guard let file = file(at: point) else { return }
+
+        if dragSelectionMode == nil {
+            dragSelectionMode = selectedFileIDs.contains(file.id) ? .deselect : .select
+        }
+
+        guard lastDraggedFileID != file.id else { return }
+        lastDraggedFileID = file.id
+
+        switch dragSelectionMode {
+        case .select:
+            selectedFileIDs.insert(file.id)
+        case .deselect:
+            selectedFileIDs.remove(file.id)
+        case .none:
+            break
+        }
+    }
+
+    private func endDragSelection() {
+        stopEdgeAutoScroll()
+        dragSelectionMode = nil
+        lastDraggedFileID = nil
+        lastDragLocation = nil
+    }
+
+    private func file(at point: CGPoint) -> CapturedFile? {
+        for file in files {
+            if let rect = fileGridFrames[file.id], rect.contains(point) {
+                return file
+            }
+        }
+        return nil
+    }
+
+    private func updateEdgeAutoScroll(at point: CGPoint, with proxy: ScrollViewProxy) {
+        lastDragLocation = point
+
+        let viewportHeight = fileGridViewportHeight > 0 ? fileGridViewportHeight : UIScreen.main.bounds.height
+
+        let edgeThreshold: CGFloat = 56
+        let lowerEdgeStart = max(edgeThreshold, viewportHeight - edgeThreshold)
+
+        if point.y <= edgeThreshold {
+            startEdgeAutoScroll(direction: .up, with: proxy)
+        } else if point.y >= lowerEdgeStart {
+            startEdgeAutoScroll(direction: .down, with: proxy)
+        } else {
+            stopEdgeAutoScroll()
+        }
+    }
+
+    private func startEdgeAutoScroll(direction: EdgeAutoScrollDirection, with proxy: ScrollViewProxy) {
+        guard isSelecting else { return }
+        guard edgeAutoScrollDirection != direction else { return }
+
+        edgeAutoScrollTask?.cancel()
+        edgeAutoScrollDirection = direction
+        edgeAutoScrollTask = Task {
+            while !Task.isCancelled {
+                await MainActor.run {
+                    performEdgeAutoScrollStep(direction: direction, with: proxy)
+                }
+                try? await Task.sleep(nanoseconds: 90_000_000)
+            }
+        }
+    }
+
+    private func stopEdgeAutoScroll() {
+        edgeAutoScrollTask?.cancel()
+        edgeAutoScrollTask = nil
+        edgeAutoScrollDirection = nil
+    }
+
+    private func performEdgeAutoScrollStep(direction: EdgeAutoScrollDirection, with proxy: ScrollViewProxy) {
+        guard isSelecting else {
+            stopEdgeAutoScroll()
+            return
+        }
+
+        guard let targetID = nextAutoScrollTargetID(direction: direction) else { return }
+        withAnimation(.linear(duration: 0.08)) {
+            proxy.scrollTo(targetID, anchor: direction == .up ? .top : .bottom)
+        }
+
+        if let point = lastDragLocation {
+            handleDragSelection(at: point)
+        }
+    }
+
+    private func nextAutoScrollTargetID(direction: EdgeAutoScrollDirection) -> String? {
+        let visibleItems: [(index: Int, rect: CGRect)] = files.enumerated().compactMap { index, file in
+            guard let rect = fileGridFrames[file.id] else { return nil }
+            return (index, rect)
+        }
+
+        guard !visibleItems.isEmpty else { return nil }
+
+        switch direction {
+        case .up:
+            guard let topVisible = visibleItems.min(by: { $0.rect.minY < $1.rect.minY }) else { return nil }
+            let targetIndex = max(topVisible.index - 2, 0)
+            return files[targetIndex].id
+        case .down:
+            guard let bottomVisible = visibleItems.max(by: { $0.rect.maxY < $1.rect.maxY }) else { return nil }
+            let targetIndex = min(bottomVisible.index + 2, files.count - 1)
+            return files[targetIndex].id
+        }
+    }
+}
+
+private struct FileGridItemFramePreferenceKey: PreferenceKey {
+    static var defaultValue: [String: CGRect] = [:]
+
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
+        value.merge(nextValue(), uniquingKeysWith: { _, new in new })
+    }
+}
+
+private struct FileGridViewportHeightPreferenceKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
+private struct BrowserFilesSheet: Identifiable {
+    let id = UUID()
+    let kind: Kind
+
+    enum Kind {
+        case preview(startIndex: Int)
+        case share([Any])
     }
 }
 

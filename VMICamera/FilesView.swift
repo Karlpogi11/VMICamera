@@ -7,8 +7,7 @@ struct FilesView: View {
 
     @State private var isSelecting = false
     @State private var selectedSubfolderIDs: Set<String> = []
-    @State private var showShareSheet = false
-    @State private var shareItems: [Any] = []
+    @State private var activeSheet: FilesListSheet?
     @State private var subfolderToDelete: LibrarySubfolder?
 
     private var subfolders: [LibrarySubfolder] {
@@ -28,8 +27,7 @@ struct FilesView: View {
                         .contextMenu {
                             if !isSelecting {
                                 Button(action: {
-                                    shareItems = [folder.folderURL]
-                                    showShareSheet = true
+                                    activeSheet = FilesListSheet(kind: .share([folder.folderURL]))
                                 }) {
                                     Label("Share", systemImage: "square.and.arrow.up")
                                 }
@@ -49,6 +47,13 @@ struct FilesView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Done") { dismiss() }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    if !isSelecting && !session.mainFolder.isEmpty {
+                        Button(action: { activeSheet = FilesListSheet(kind: .setup) }) {
+                            Image(systemName: "plus")
+                        }
+                    }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     if isSelecting && !selectedSubfolderIDs.isEmpty {
@@ -93,8 +98,14 @@ struct FilesView: View {
         } message: {
             Text("This will permanently delete this subfolder and all captured files inside it.")
         }
-        .sheet(isPresented: $showShareSheet) {
-            ShareSheet(items: shareItems)
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet.kind {
+            case .share(let items):
+                ShareSheet(items: items)
+            case .setup:
+                SetupView(fixedMainFolder: session.mainFolder)
+                    .environmentObject(session)
+            }
         }
     }
 
@@ -174,8 +185,17 @@ struct FilesView: View {
             .filter { selectedSubfolderIDs.contains($0.id) }
             .map { $0.folderURL }
         guard !urls.isEmpty else { return }
-        shareItems = urls
-        showShareSheet = true
+        activeSheet = FilesListSheet(kind: .share(urls))
+    }
+}
+
+private struct FilesListSheet: Identifiable {
+    let id = UUID()
+    let kind: Kind
+
+    enum Kind {
+        case share([Any])
+        case setup
     }
 }
 

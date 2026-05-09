@@ -3,6 +3,7 @@ import SwiftUI
 struct SetupView: View {
     @EnvironmentObject var session: VMISession
     @Environment(\.dismiss) private var dismiss
+    let fixedMainFolder: String?
 
     @State private var showAddMainFolder = false
     @State private var newFolderName = ""
@@ -10,9 +11,22 @@ struct SetupView: View {
 
     enum Field { case ar, newFolder }
 
+    init(fixedMainFolder: String? = nil) {
+        self.fixedMainFolder = fixedMainFolder
+    }
+
+    private var resolvedMainFolder: String {
+        let locked = fixedMainFolder?.trimmingCharacters(in: .whitespaces) ?? ""
+        return locked.isEmpty ? session.mainFolder : locked
+    }
+
+    private var isMainFolderLocked: Bool {
+        !resolvedMainFolder.isEmpty && fixedMainFolder != nil
+    }
+
     var canStart: Bool {
         !session.arNumber.trimmingCharacters(in: .whitespaces).isEmpty &&
-        !session.mainFolder.isEmpty
+        !resolvedMainFolder.isEmpty
     }
 
     var body: some View {
@@ -74,20 +88,31 @@ struct SetupView: View {
                             .padding(.horizontal, 4)
                         }
 
-                        folderSection(
-                            title: "Main Folder",
-                            icon: "folder.fill",
-                            items: session.savedMainFolders,
-                            selected: $session.mainFolder,
-                            showAdd: $showAddMainFolder
-                        )
+                        if isMainFolderLocked {
+                            card {
+                                Label("Main Folder", systemImage: "folder.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Text(resolvedMainFolder)
+                                    .font(.system(size: 16, weight: .semibold))
+                            }
+                        } else {
+                            folderSection(
+                                title: "Main Folder",
+                                icon: "folder.fill",
+                                items: session.savedMainFolders,
+                                selected: $session.mainFolder,
+                                showAdd: $showAddMainFolder
+                            )
+                        }
 
-                        if !session.mainFolder.isEmpty {
+                        if !resolvedMainFolder.isEmpty {
                             HStack(spacing: 4) {
                                 Image(systemName: "folder.badge.questionmark")
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
-                                Text("Files → \(session.mainFolder) / \(session.baseFileName)")
+                                Text("Files → \(resolvedMainFolder) / \(session.baseFileName)")
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }
@@ -97,6 +122,8 @@ struct SetupView: View {
 
                         Button(action: {
                             focusedField = nil
+                            session.mainFolder = resolvedMainFolder
+                            session.addMainFolder(resolvedMainFolder)
                             session.startSession()
                             dismiss()
                         }) {
@@ -118,9 +145,11 @@ struct SetupView: View {
             .onTapGesture { focusedField = nil }
         }
         .sheet(isPresented: $showAddMainFolder) {
-            addFolderSheet(title: "New Main Folder") { name in
-                session.addMainFolder(name)
-                session.mainFolder = name
+            if !isMainFolderLocked {
+                addFolderSheet(title: "New Main Folder") { name in
+                    session.addMainFolder(name)
+                    session.mainFolder = name
+                }
             }
         }
     }
