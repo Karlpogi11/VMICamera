@@ -29,9 +29,22 @@
 		F7E54C872FAEFD8B0044EDBF /* VMICameraUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VMICameraUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		F7E54C982FAF00000044EDBF /* Exceptions for "VMICamera" folder in "VMICamera" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = F7E54C6D2FAEFD8A0044EDBF /* VMICamera */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		F7E54C702FAEFD8A0044EDBF /* VMICamera */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				F7E54C982FAF00000044EDBF /* Exceptions for "VMICamera" folder in "VMICamera" target */,
+			);
 			path = VMICamera;
 			sourceTree = "<group>";
 		};
@@ -397,17 +410,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KA8MB9BJQ4;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "VMI Camera needs camera access to capture inspection photos and videos.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "VMI Camera needs microphone access to record video with audio.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "VMI Camera can save captured files to your photo library.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "VMI Camera needs photo library access to auto-save captures into your selected album.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UIRequiresFullScreen = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = UIInterfaceOrientationPortrait;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = VMICamera/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -430,17 +434,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KA8MB9BJQ4;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "VMI Camera needs camera access to capture inspection photos and videos.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "VMI Camera needs microphone access to record video with audio.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "VMI Camera can save captured files to your photo library.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "VMI Camera needs photo library access to auto-save captures into your selected album.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UIRequiresFullScreen = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = UIInterfaceOrientationPortrait;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = VMICamera/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

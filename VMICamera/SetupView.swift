@@ -6,10 +6,14 @@ struct SetupView: View {
     let fixedMainFolder: String?
 
     @State private var showAddMainFolder = false
+    @State private var showCaptureSettings = false
+    @State private var showQRScanner = false
     @State private var newFolderName = ""
+    @StateObject private var scanner = QRScannerController()
     @FocusState private var focusedField: Field?
+    @AppStorage(CapturePreferenceKeys.imageSize) private var captureImageSizeRaw = CaptureImageSizeOption.below500kb.rawValue
 
-    enum Field { case ar, newFolder }
+    enum Field { case ar, label, newFolder }
 
     init(fixedMainFolder: String? = nil) {
         self.fixedMainFolder = fixedMainFolder
@@ -24,9 +28,24 @@ struct SetupView: View {
         !resolvedMainFolder.isEmpty && fixedMainFolder != nil
     }
 
+    private var folderBaseName: String {
+        session.captureFolderName(reference: session.arNumber, label: session.captureLabel)
+    }
+
+    private var plannedFolderPath: String {
+        session.folderPathComponents(
+            mainFolder: resolvedMainFolder,
+            category: session.selectedCategoryForNewFolder,
+            date: session.captureDate,
+            arNumber: session.arNumber.isEmpty ? "Reference" : session.arNumber,
+            label: session.captureLabel
+        ).joined(separator: " / ")
+    }
+
     var canStart: Bool {
         !session.arNumber.trimmingCharacters(in: .whitespaces).isEmpty &&
-        !resolvedMainFolder.isEmpty
+        !resolvedMainFolder.isEmpty &&
+        session.availableCategoryCodes.contains(session.selectedCategoryForNewFolder ?? "")
     }
 
     var body: some View {
@@ -52,15 +71,44 @@ struct SetupView: View {
                         .padding(.top, 12)
 
                         card {
-                            Label("Reference / AR Number", systemImage: "number")
+                            Label("Reference / AR", systemImage: "number")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                            TextField("e.g. 20012345", text: $session.arNumber)
-                                .font(.system(size: 17, weight: .medium, design: .monospaced))
-                                .keyboardType(.numberPad)
-                                .focused($focusedField, equals: .ar)
+                            HStack(spacing: 8) {
+                                TextField("e.g. 20012345 or box documents", text: $session.arNumber)
+                                    .font(.system(size: 17, weight: .medium, design: .monospaced))
+                                    .textInputAutocapitalization(.characters)
+                                    .focused($focusedField, equals: .ar)
+                                    .padding(.vertical, 2)
+
+                                Button {
+                                    focusedField = nil
+                                    showQRScanner = true
+                                } label: {
+                                    Image(systemName: "qrcode.viewfinder")
+                                        .font(.system(size: 17, weight: .semibold))
+                                        .foregroundStyle(.white.opacity(0.9))
+                                        .frame(width: 34, height: 34)
+                                        .background(.black.opacity(0.75))
+                                        .clipShape(Circle())
+                                }
+                                .accessibilityLabel("Scan QR code")
+                                .accessibilityIdentifier("setupScanQR")
+                            }
+                        }
+
+                        card {
+                            Label("Part / Description (Optional)", systemImage: "tag")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                            TextField("e.g. DOA, Part 2, documents", text: $session.captureLabel)
+                                .font(.system(size: 17, weight: .medium))
+                                .textInputAutocapitalization(.words)
+                                .focused($focusedField, equals: .label)
                                 .padding(.vertical, 2)
                         }
 
@@ -73,6 +121,28 @@ struct SetupView: View {
                             DatePicker("", selection: $session.captureDate, displayedComponents: .date)
                                 .labelsHidden()
                                 .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+
+                        card {
+                            HStack(alignment: .top, spacing: 10) {
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Label("Capture Settings", systemImage: "slider.horizontal.3")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                    Text("Size: \(selectedImageSize.title)")
+                                        .font(.subheadline.weight(.semibold))
+                                    Text("Capture is locked to fast mode.")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
+
+                                Spacer()
+
+                                Button("Edit") {
+                                    showCaptureSettings = true
+                                }
+                                .font(.subheadline.weight(.semibold))
+                            }
                         }
 
                         if !session.arNumber.isEmpty {
@@ -107,14 +177,66 @@ struct SetupView: View {
                             )
                         }
 
+                        card {
+                            Label("Category", systemImage: "tag")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                            HStack(spacing: 8) {
+                                ForEach(session.availableCategoryCodes, id: \.self) { code in
+                                    Button(action: {
+                                        session.selectedCategoryForNewFolder = code
+                                    }) {
+                                        HStack(spacing: 5) {
+                                            if session.selectedCategoryForNewFolder == code {
+                                                Image(systemName: "checkmark")
+                                                    .font(.caption2.weight(.semibold))
+                                            }
+                                            Text(code)
+                                                .font(.subheadline.weight(.semibold))
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 8)
+                                        .background(
+                                            session.selectedCategoryForNewFolder == code
+                                            ? Color(uiColor: .tertiarySystemFill)
+                                            : Color.clear
+                                        )
+                                        .foregroundStyle(session.selectedCategoryForNewFolder == code ? .primary : .secondary)
+                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+
+                            if session.selectedCategoryForNewFolder == nil {
+                                Text("Choose a category to start capture.")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+
                         if !resolvedMainFolder.isEmpty {
-                            HStack(spacing: 4) {
-                                Image(systemName: "folder.badge.questionmark")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                                Text("Files → \(resolvedMainFolder) / \(session.baseFileName)")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 4) {
+                                    Image(systemName: "folder.badge.questionmark")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                    Text("Folder → \(plannedFolderPath)")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if let category = session.selectedCategoryForNewFolder {
+                                    Text("Category: \(category)")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if !folderBaseName.isEmpty {
+                                    Text("Duplicate AR becomes \(folderBaseName)(1), \(folderBaseName)(2), ...")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 4)
@@ -152,6 +274,44 @@ struct SetupView: View {
                 }
             }
         }
+        .sheet(isPresented: $showCaptureSettings) {
+            CaptureSettingsView()
+        }
+        .fullScreenCover(isPresented: $showQRScanner) {
+            QRScannerView(
+                onUse: { scanned in
+                    scanner.stop()
+                    session.arNumber = Self.normalizeScannedReference(scanned)
+                    showQRScanner = false
+                    focusedField = .ar
+                },
+                onCancel: {
+                    showQRScanner = false
+                },
+                scanner: scanner
+            )
+        }
+        .onAppear {
+            DispatchQueue.main.async {
+                focusedField = .ar
+            }
+            scanner.start()
+        }
+        .onDisappear {
+            scanner.stop()
+        }
+    }
+
+    /// QR payloads are used verbatim apart from surrounding whitespace and line
+    /// breaks. Case is deliberately preserved: unlike manual typing, a scanned
+    /// payload may be case-sensitive.
+    static func normalizeScannedReference(_ raw: String) -> String {
+        raw
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+            .trimmingCharacters(in: .whitespaces)
     }
 
     @ViewBuilder
@@ -204,6 +364,120 @@ struct SetupView: View {
         }
     }
 
+    private var selectedImageSize: CaptureImageSizeOption {
+        CaptureImageSizeOption(rawValue: captureImageSizeRaw) ?? .below500kb
+    }
+}
+
+struct CaptureSettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(CapturePreferenceKeys.imageSize) private var captureImageSizeRaw = CaptureImageSizeOption.below500kb.rawValue
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
+
+                ScrollView {
+                    VStack(spacing: 16) {
+                        settingsCard(title: "Image Size", icon: "photo.on.rectangle") {
+                            VStack(spacing: 0) {
+                                ForEach(CaptureImageSizeOption.allCases) { option in
+                                    optionRow(
+                                        title: option.title,
+                                        detail: option.detail,
+                                        isSelected: selectedImageSize == option
+                                    ) {
+                                        captureImageSizeRaw = option.rawValue
+                                    }
+
+                                    if option != CaptureImageSizeOption.allCases.last {
+                                        Divider().padding(.leading, 12)
+                                    }
+                                }
+                            }
+                        }
+
+                        Text("Image size changes apply to upcoming captures only.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 4)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                }
+            }
+            .navigationTitle("Capture Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private var selectedImageSize: CaptureImageSizeOption {
+        CaptureImageSizeOption(rawValue: captureImageSizeRaw) ?? .below500kb
+    }
+
+    @ViewBuilder
+    private func settingsCard<Content: View>(
+        title: String,
+        icon: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label(title, systemImage: icon)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            VStack(spacing: 0) {
+                content()
+            }
+            .background(Color(uiColor: .secondarySystemBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+        }
+        .padding(16)
+        .background(Color(uiColor: .systemBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+    }
+
+    @ViewBuilder
+    private func optionRow(
+        title: String,
+        detail: String,
+        isSelected: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.subheadline.weight(isSelected ? .semibold : .regular))
+                        .foregroundStyle(.primary)
+                    Text(detail)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(isSelected ? Color.primary : Color.secondary.opacity(0.35))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .background(isSelected ? Color(uiColor: .tertiarySystemFill) : Color.clear)
+    }
+}
+
+extension SetupView {
     @ViewBuilder
     func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {

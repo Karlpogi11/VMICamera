@@ -8,10 +8,17 @@ struct FilesView: View {
     @State private var isSelecting = false
     @State private var selectedSubfolderIDs: Set<String> = []
     @State private var activeSheet: FilesListSheet?
-    @State private var subfolderToDelete: LibrarySubfolder?
+    @State private var subfolderToRename: LibrarySubfolder?
+    @State private var renamedSubfolderName = ""
+    @State private var renameErrorMessage: String?
+    @State private var subfoldersToDelete: [LibrarySubfolder] = []
 
     private var subfolders: [LibrarySubfolder] {
         session.subfolders(forMainFolder: session.mainFolder)
+    }
+
+    private var selectedSubfolders: [LibrarySubfolder] {
+        subfolders.filter { selectedSubfolderIDs.contains($0.id) }
     }
 
     var body: some View {
@@ -31,8 +38,35 @@ struct FilesView: View {
                                 }) {
                                     Label("Share", systemImage: "square.and.arrow.up")
                                 }
+                                Button(action: {
+                                    subfolderToRename = folder
+                                    renamedSubfolderName = session.suggestedRename(for: folder)
+                                }) {
+                                    Label("Rename", systemImage: "pencil")
+                                }
+                                Menu("Set Category") {
+                                    ForEach(session.availableCategoryCodes, id: \.self) { code in
+                                        Button(action: {
+                                            _ = session.setCategory(code, for: folder)
+                                        }) {
+                                            if folder.category == code {
+                                                Label(code, systemImage: "checkmark")
+                                            } else {
+                                                Text(code)
+                                            }
+                                        }
+                                    }
+                                }
+                                Button(action: {
+                                    _ = session.setUploaded(!folder.isUploaded, for: folder)
+                                }) {
+                                    Label(
+                                        folder.isUploaded ? "Clear Uploaded Mark" : "Mark Uploaded",
+                                        systemImage: folder.isUploaded ? "checkmark.circle.fill" : "checkmark.circle"
+                                    )
+                                }
                                 Button(role: .destructive, action: {
-                                    subfolderToDelete = folder
+                                    subfoldersToDelete = [folder]
                                 }) {
                                     Label("Delete", systemImage: "trash")
                                 }
@@ -63,6 +97,24 @@ struct FilesView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
+                    if isSelecting && !selectedSubfolderIDs.isEmpty {
+                        Button(action: markSelectedSubfoldersUploaded) {
+                            Image(systemName: "checkmark.seal")
+                        }
+                        .accessibilityLabel("Mark selected uploaded")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    if isSelecting && !selectedSubfolderIDs.isEmpty {
+                        Button(role: .destructive, action: {
+                            subfoldersToDelete = selectedSubfolders
+                        }) {
+                            Image(systemName: "trash")
+                        }
+                        .accessibilityLabel("Delete selected")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     if !subfolders.isEmpty {
                         Button(isSelecting ? "Done" : "Select") {
                             if isSelecting {
@@ -79,24 +131,54 @@ struct FilesView: View {
             session.refreshCapturedFiles()
         }
         .confirmationDialog(
-            "Delete subfolder?",
+            deleteDialogTitle(for: subfoldersToDelete),
             isPresented: Binding(
-                get: { subfolderToDelete != nil },
-                set: { if !$0 { subfolderToDelete = nil } }
+                get: { !subfoldersToDelete.isEmpty },
+                set: { if !$0 { subfoldersToDelete = [] } }
             ),
             titleVisibility: .visible
         ) {
             Button("Delete", role: .destructive) {
-                if let folder = subfolderToDelete {
-                    _ = session.deleteSubfolder(folder)
-                }
-                subfolderToDelete = nil
+                _ = session.deleteSubfolders(subfoldersToDelete)
+                selectedSubfolderIDs.subtract(Set(subfoldersToDelete.map(\.id)))
+                subfoldersToDelete = []
             }
             Button("Cancel", role: .cancel) {
-                subfolderToDelete = nil
+                subfoldersToDelete = []
             }
         } message: {
-            Text("This will permanently delete this subfolder and all captured files inside it.")
+            Text(deleteWarningText(for: subfoldersToDelete))
+        }
+        .alert(
+            "Rename subfolder",
+            isPresented: Binding(
+                get: { subfolderToRename != nil },
+                set: { if !$0 { clearRenameState() } }
+            )
+        ) {
+            TextField("Subfolder name", text: $renamedSubfolderName)
+            Button("Save") {
+                saveRenamedSubfolder()
+            }
+            .disabled(renamedSubfolderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            Button("Cancel", role: .cancel) {
+                clearRenameState()
+            }
+        } message: {
+            Text("Use a unique subfolder name.")
+        }
+        .alert(
+            "Rename Failed",
+            isPresented: Binding(
+                get: { renameErrorMessage != nil },
+                set: { if !$0 { renameErrorMessage = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) {
+                renameErrorMessage = nil
+            }
+        } message: {
+            Text(renameErrorMessage ?? "Unable to rename subfolder.")
         }
         .sheet(item: $activeSheet) { sheet in
             switch sheet.kind {
@@ -130,7 +212,7 @@ struct FilesView: View {
             .buttonStyle(.plain)
         } else {
             NavigationLink {
-                BrowserFilesView(folder: folder)
+                BrowserFilesView(folder: folder, onStartCapture: { dismiss() })
                     .environmentObject(session)
             } label: {
                 subfolderRow(folder)
@@ -150,11 +232,17 @@ struct FilesView: View {
                 .foregroundStyle(.secondary)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(folder.name)
-                    .font(.subheadline.weight(.semibold))
-                Text("\(folder.fileCount) file(s)")
+                HStack(spacing: 6) {
+                    Text(folder.name)
+                        .font(.subheadline.weight(.semibold))
+                    statusBadges(for: folder)
+                }
+                Text("\(folder.fileCount) file(s) • \(folder.relativePath)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Text(folder.createdAt, style: .date)
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
             }
 
             Spacer()
@@ -172,6 +260,48 @@ struct FilesView: View {
         .padding(.vertical, 2)
     }
 
+    @ViewBuilder
+    private func statusBadges(for folder: LibrarySubfolder) -> some View {
+        if folder.isUploaded || folder.category != nil {
+            HStack(spacing: 4) {
+                if folder.isUploaded {
+                    uploadedBadge()
+                }
+                if let category = folder.category {
+                    categoryBadge(category)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func categoryBadge(_ value: String) -> some View {
+        Text(value)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Color(uiColor: .tertiarySystemFill))
+            .clipShape(Capsule())
+    }
+
+    @ViewBuilder
+    private func uploadedBadge() -> some View {
+        HStack(spacing: 3) {
+            Image(systemName: "checkmark")
+            Text("Uploaded")
+        }
+        .font(.caption2.weight(.medium))
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 5)
+        .padding(.vertical, 1.5)
+        .background(Color(uiColor: .tertiarySystemFill))
+        .overlay(
+            Capsule().stroke(Color.secondary.opacity(0.12), lineWidth: 0.5)
+        )
+        .clipShape(Capsule())
+    }
+
     private func toggleSelection(for folder: LibrarySubfolder) {
         if selectedSubfolderIDs.contains(folder.id) {
             selectedSubfolderIDs.remove(folder.id)
@@ -186,6 +316,51 @@ struct FilesView: View {
             .map { $0.folderURL }
         guard !urls.isEmpty else { return }
         activeSheet = FilesListSheet(kind: .share(urls))
+    }
+
+    private func markSelectedSubfoldersUploaded() {
+        _ = session.setUploaded(true, for: selectedSubfolders)
+    }
+
+    private func saveRenamedSubfolder() {
+        guard let folder = subfolderToRename else { return }
+        let renamed = session.renameSubfolder(folder, to: renamedSubfolderName)
+        if renamed {
+            selectedSubfolderIDs.remove(folder.id)
+            clearRenameState()
+        } else {
+            renameErrorMessage = "Pick a unique name and avoid \"/\"."
+        }
+    }
+
+    private func clearRenameState() {
+        subfolderToRename = nil
+        renamedSubfolderName = ""
+    }
+
+    private func deleteDialogTitle(for folders: [LibrarySubfolder]) -> String {
+        folders.count == 1 ? "Delete subfolder?" : "Delete selected subfolders?"
+    }
+
+    private func deleteWarningText(for folders: [LibrarySubfolder]) -> String {
+        guard !folders.isEmpty else {
+            return "This will permanently delete this subfolder and all captured files inside it."
+        }
+
+        if folders.count == 1, let folder = folders.first {
+            if folder.isUploaded {
+                return "This folder is marked uploaded. It will permanently delete this subfolder and all captured files inside it."
+            }
+
+            return "This folder is not marked done or uploaded yet. Delete only if you have already sent or uploaded it."
+        }
+
+        let uploadedCount = folders.filter(\.isUploaded).count
+        if uploadedCount == folders.count {
+            return "This will permanently delete \(folders.count) uploaded subfolders and all captured files inside them."
+        }
+
+        return "This will permanently delete \(folders.count) selected subfolders and all captured files inside them. Make sure the ones you need are already sent or uploaded."
     }
 }
 
